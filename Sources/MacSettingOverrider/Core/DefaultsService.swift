@@ -40,7 +40,17 @@ enum DefaultsService {
         func text(_ data: Data) -> String {
             String(decoding: data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
         }
-        return (process.terminationStatus, text(outData), text(errData))
+        return (process.terminationStatus, text(outData), cleaned(text(errData)))
+    }
+
+    /// `defaults` prefixes its diagnostics with a timestamped process line
+    /// (`2026-08-30 17:17:41.241 defaults[4066:10561743]`). Useful in a terminal,
+    /// noise in an error banner.
+    private static func cleaned(_ raw: String) -> String {
+        raw.split(separator: "\n")
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty && !$0.contains("defaults[") }
+            .joined(separator: " ")
     }
 
     static func write(domain: String, key: String, value: DefaultsValue) throws {
@@ -54,13 +64,17 @@ enum DefaultsService {
 
     static func delete(domain: String, key: String) throws {
         let result = run(["delete", domain, key])
-        // Status 1 with no such key is the expected outcome when the override
-        // was never applied, or someone removed it by hand. Not an error.
-        guard result.status == 0 || result.error.contains("does not exist") else {
-            throw DefaultsError(message: result.error.isEmpty
-                ? "defaults delete failed with status \(result.status)."
-                : result.error)
-        }
+        guard result.status != 0 else { return }
+
+        // Deleting an absent key exits non-zero, and `delete` words that case
+        // differently from `read` — "Domain (…) not found" rather than "does not
+        // exist". Matching either string would be brittle, so check the end state
+        // instead: if the key is gone, the delete achieved what it was asked to.
+        guard read(domain: domain, key: key) != nil else { return }
+
+        throw DefaultsError(message: result.error.isEmpty
+            ? "defaults delete failed with status \(result.status)."
+            : result.error)
     }
 
     /// Current value in the app's own domain, or nil when the key is absent.

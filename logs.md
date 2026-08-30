@@ -1,5 +1,18 @@
 # Logs
 
+## 2026-08-30 — 토글 끄기가 실패로 잡히던 문제, 0.1.1
+
+- 변경 파일: `Sources/MacSettingOverrider/Core/DefaultsService.swift`, `Core/OverrideStore.swift`, `App/OverrideListView.swift`
+- 요약: `defaults delete`의 "키 없음" 판정을 메시지 문자열 대신 최종 상태로 바꿨습니다.
+
+오버라이드를 끄면 키는 실제로 지워지는데 앱은 `Domain (com.microsoft.rdc.macos) not found` 에러를 띄웠습니다. **`defaults`는 같은 상황을 명령마다 다른 문구로 보고합니다** — 없는 키를 `read`하면 "does not exist", `delete`하면 "Domain (…) not found. Defaults have not been changed."입니다. 처음 구현이 전자만 성공으로 허용해서 후자가 실패로 잡혔습니다.
+
+문구를 하나 더 매칭하는 대신 **최종 상태를 확인하는 방식으로 바꿨습니다.** delete가 non-zero로 끝나면 그 키를 다시 읽어보고, 없으면 성공으로 칩니다. 요청받은 일(키가 없는 상태)이 달성됐으면 성공이라는 기준이라, macOS가 문구를 바꿔도 깨지지 않습니다.
+
+에러가 애초에 뜬 이유는 delete가 두 번 호출됐기 때문입니다. SwiftUI Toggle의 커스텀 Binding은 한 번의 조작에 set을 두 번 호출할 수 있습니다. `setEnabled`가 이미 목표 상태면 즉시 반환하도록 막았습니다.
+
+부수적으로 에러 배너가 푸터와 겹쳐 렌더링되던 것(`layoutPriority`), `defaults`의 stderr 앞에 붙는 타임스탬프·PID 라인이 그대로 노출되던 것도 정리했습니다.
+
 ## 2026-08-30 — 첫 구현, 0.1.0
 
 - 변경 파일: 프로젝트 전체 (신규)

@@ -44,6 +44,7 @@ struct OverrideListView: View {
                     .foregroundStyle(.secondary)
                 }
                 .padding(10)
+                .layoutPriority(1)
             }
 
             Divider()

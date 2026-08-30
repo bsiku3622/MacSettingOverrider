@@ -75,6 +75,10 @@ final class OverrideStore: ObservableObject {
 
     func setEnabled(_ override: Override, _ enabled: Bool) {
         guard let index = overrides.firstIndex(where: { $0.id == override.id }) else { return }
+        // SwiftUI can drive a Toggle's binding more than once per interaction;
+        // re-running the write or delete is pointless and, for delete, looks like
+        // a failure the second time around.
+        guard overrides[index].isEnabled != enabled else { return }
         do {
             if enabled {
                 try DefaultsService.write(domain: override.bundleID, key: override.key, value: override.value)
