@@ -81,6 +81,21 @@ round trip through off and on. Removing it deletes the key for good, and the app
 falls back to the global value — shown on each row as `global:` so you can see
 what you are shadowing.
 
+## Routines
+
+The Routines tab turns a system setting on for part of every day — for now that
+means grayscale, e.g. 23:00 to 07:30.
+
+A routine acts only at its two times. Switch grayscale by hand in between and it
+stays the way you left it until the next one. A time that passes while the Mac is
+asleep or off is caught up on wake or login.
+
+The schedule is a per-user LaunchAgent
+(`~/Library/LaunchAgents/com.jaewonbaek.macsettingoverrider.routines.plist`), so it
+runs with the app closed. Removing or switching off the last routine removes it;
+do that before deleting the app. macOS has no public API for grayscale, so this
+uses the private call behind the System Settings switch (checked on macOS 27.2).
+
 ## Caveats
 
 An app reads these on launch, so relaunch the target to apply a change. If the
