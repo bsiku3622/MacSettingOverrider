@@ -5,3 +5,6 @@
 .build/
 *.app/
 *.icns
+
+# local work log
+logs.md
