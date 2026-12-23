@@ -11,7 +11,7 @@ import SwiftUI
 final class OverrideStore: ObservableObject {
     @Published private(set) var overrides: [Override] = []
     @Published private(set) var installedApps: [InstalledApp] = []
-    @Published var lastError: String?
+    @Published var lastError: DefaultsError?
 
     private let storageKey = "overrides"
 
@@ -47,7 +47,7 @@ final class OverrideStore: ObservableObject {
         guard !trimmedKey.isEmpty else { return }
 
         if let existing = overrides.first(where: { $0.bundleID == app.bundleID && $0.key == trimmedKey }) {
-            lastError = "\(app.name) already has an override for \(existing.key)."
+            lastError = DefaultsError(message: "\(app.name) already has an override for \(existing.key).")
             return
         }
 
@@ -58,7 +58,7 @@ final class OverrideStore: ObservableObject {
         do {
             try DefaultsService.write(domain: app.bundleID, key: trimmedKey, value: value)
         } catch {
-            lastError = error.localizedDescription
+            report(error)
             return
         }
 
@@ -86,7 +86,7 @@ final class OverrideStore: ObservableObject {
                 try DefaultsService.delete(domain: override.bundleID, key: override.key)
             }
         } catch {
-            lastError = error.localizedDescription
+            report(error)
             return
         }
         overrides[index].isEnabled = enabled
@@ -97,7 +97,7 @@ final class OverrideStore: ObservableObject {
         do {
             try DefaultsService.delete(domain: override.bundleID, key: override.key)
         } catch {
-            lastError = error.localizedDescription
+            report(error)
             return
         }
         overrides.removeAll { $0.id == override.id }
@@ -106,24 +106,30 @@ final class OverrideStore: ObservableObject {
 
     // MARK: - Reconciliation
 
-    /// What the key actually holds in the target domain right now. Compared
-    /// against the stored value in the list so edits made in Terminal — or a
-    /// target app that overwrote its own key — are visible rather than silent.
-    func appliedValue(for override: Override) -> String? {
-        DefaultsService.read(domain: override.bundleID, key: override.key)
+    enum SyncState { case inSync, changedOutside, accessDenied }
+
+    /// Compares what the key actually holds in the target domain right now with
+    /// the stored value, so edits made in Terminal — or a target app that
+    /// overwrote its own key — are visible rather than silent.
+    func syncState(of override: Override) -> SyncState {
+        switch DefaultsService.read(domain: override.bundleID, key: override.key) {
+        case .accessDenied:
+            return .accessDenied
+        case .absent:
+            return override.isEnabled ? .changedOutside : .inSync
+        case .value(let actual):
+            guard override.isEnabled else { return .changedOutside }
+            // `defaults read` prints booleans as 0/1.
+            let expected: String
+            switch override.value {
+            case .bool(let v): expected = v ? "1" : "0"
+            default:           expected = override.value.display
+            }
+            return actual == expected ? .inSync : .changedOutside
+        }
     }
 
-    func isOutOfSync(_ override: Override) -> Bool {
-        let actual = appliedValue(for: override)
-        if override.isEnabled {
-            guard let actual else { return true }
-            // `defaults read` prints booleans as 0/1.
-            switch override.value {
-            case .bool(let v): return actual != (v ? "1" : "0")
-            default:           return actual != override.value.display
-            }
-        } else {
-            return actual != nil
-        }
+    private func report(_ error: Error) {
+        lastError = error as? DefaultsError ?? DefaultsError(message: error.localizedDescription)
     }
 }

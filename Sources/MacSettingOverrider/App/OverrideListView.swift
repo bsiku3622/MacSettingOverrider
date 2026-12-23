@@ -4,6 +4,9 @@ struct OverrideListView: View {
     @EnvironmentObject private var store: OverrideStore
     @State private var isAdding = false
 
+    private static let fullDiskAccessURL = URL(
+        string: "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_AllFiles")!
+
     var body: some View {
         VStack(spacing: 0) {
             header
@@ -31,9 +34,18 @@ struct OverrideListView: View {
                 HStack(alignment: .top, spacing: 6) {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .foregroundStyle(.orange)
-                    Text(error)
-                        .font(.caption)
-                        .fixedSize(horizontal: false, vertical: true)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(error.message)
+                            .font(.caption)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if error.isAccessDenied {
+                            Button("Open Full Disk Access settings") {
+                                NSWorkspace.shared.open(Self.fullDiskAccessURL)
+                            }
+                            .buttonStyle(.link)
+                            .font(.caption)
+                        }
+                    }
                     Spacer()
                     Button {
                         store.lastError = nil
@@ -159,10 +171,13 @@ private struct OverrideRow: View {
                     }
                 }
 
-                if store.isOutOfSync(override) {
-                    Label("Changed outside this app", systemImage: "exclamationmark.triangle")
-                        .font(.caption2)
-                        .foregroundStyle(.orange)
+                switch store.syncState(of: override) {
+                case .inSync:
+                    EmptyView()
+                case .changedOutside:
+                    warning("Changed outside this app")
+                case .accessDenied:
+                    warning("Can't check: needs Full Disk Access")
                 }
             }
 
@@ -189,5 +204,11 @@ private struct OverrideRow: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 9)
+    }
+
+    private func warning(_ text: String) -> some View {
+        Label(text, systemImage: "exclamationmark.triangle")
+            .font(.caption2)
+            .foregroundStyle(.orange)
     }
 }
