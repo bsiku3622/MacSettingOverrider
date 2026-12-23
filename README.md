@@ -115,6 +115,25 @@ runs with the app closed. Removing or switching off the last routine removes it;
 do that before deleting the app. macOS has no public API for grayscale, so this
 uses the private call behind the System Settings switch (checked on macOS 27.2).
 
+## Indicator
+
+macOS 27.3 added a menu bar indicator, System & App Protection Override, for apps
+that can read the screen or control the Mac. The Indicator tab can hide its two
+forms. Both are off by default and need Full Disk Access.
+
+- **The pill** with the app count. System Settings has a Live Activity switch per
+  app for this; the toggle covers every app that has the access, and ones that get
+  it later. Turning it off leaves apps you had switched off yourself as they were.
+- **The icon** macOS shows once the pill is hidden. MenuBarAgent ignores the menu bar
+  allowlist for a new icon and only obeys a change while the icon exists, so a
+  LaunchAgent follows the system log and makes that change each time. The icon can
+  appear for a moment.
+
+With both hidden, nothing in the menu bar warns you about an app you did not expect
+to have this access. Check the list in System Settings → Privacy & Security now and
+then. Turn both off before deleting the app. This relies on undocumented behaviour
+(checked on macOS 27.3.1), so an update may break it.
+
 ## Caveats
 
 An app reads these on launch, so relaunch the target to apply a change. If the

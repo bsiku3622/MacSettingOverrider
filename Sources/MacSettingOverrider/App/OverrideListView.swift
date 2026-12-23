@@ -4,9 +4,6 @@ struct OverrideListView: View {
     @EnvironmentObject private var store: OverrideStore
     @State private var isAdding = false
 
-    private static let fullDiskAccessURL = URL(
-        string: "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_AllFiles")!
-
     var body: some View {
         VStack(spacing: 0) {
             header
@@ -40,7 +37,7 @@ struct OverrideListView: View {
                             .fixedSize(horizontal: false, vertical: true)
                         if error.isAccessDenied {
                             Button("Open Full Disk Access settings") {
-                                NSWorkspace.shared.open(Self.fullDiskAccessURL)
+                                NSWorkspace.shared.open(DefaultsError.fullDiskAccessURL)
                             }
                             .buttonStyle(.link)
                             .font(.caption)

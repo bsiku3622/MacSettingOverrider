@@ -8,8 +8,10 @@ struct DefaultsError: LocalizedError {
     var errorDescription: String? { message }
 
     static let accessDenied = DefaultsError(
-        message: "macOS blocked access to the target app's settings. Turn on Full Disk Access for MacSettingOverrider, then reopen it.",
+        message: "macOS blocked access to these settings. Turn on Full Disk Access for MacSettingOverrider, then reopen it.",
         isAccessDenied: true)
+    static let fullDiskAccessURL = URL(
+        string: "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_AllFiles")!
 }
 
 /// What a read found. `defaults read` reports a key it may not look at exactly

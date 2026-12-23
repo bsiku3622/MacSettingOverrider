@@ -8,6 +8,9 @@ enum Main {
         if CommandLine.arguments.contains(RoutineRunner.argument) {
             exit(RoutineRunner.run())
         }
+        if CommandLine.arguments.contains(IndicatorAgent.argument) {
+            IndicatorAgent.run()
+        }
         MacSettingOverriderApp.main()
     }
 }
@@ -15,6 +18,7 @@ enum Main {
 struct MacSettingOverriderApp: App {
     @StateObject private var store = OverrideStore()
     @StateObject private var routineStore = RoutineStore()
+    @StateObject private var indicatorStore = IndicatorStore()
     @StateObject private var updates = UpdateManager()
 
     var body: some Scene {
@@ -22,6 +26,7 @@ struct MacSettingOverriderApp: App {
             RootView()
                 .environmentObject(store)
                 .environmentObject(routineStore)
+                .environmentObject(indicatorStore)
                 .frame(minWidth: 520, minHeight: 460)
         }
         .defaultSize(width: 620, height: 660)
@@ -46,7 +51,7 @@ struct MacSettingOverriderApp: App {
 
 private struct RootView: View {
     private enum Pane: String, CaseIterable, Identifiable {
-        case overrides = "Overrides", routines = "Routines"
+        case overrides = "Overrides", routines = "Routines", indicator = "Indicator"
         var id: String { rawValue }
     }
 
@@ -57,6 +62,7 @@ private struct RootView: View {
             switch pane {
             case .overrides: OverrideListView()
             case .routines:  RoutineListView()
+            case .indicator: IndicatorView()
             }
         }
         .toolbar {
