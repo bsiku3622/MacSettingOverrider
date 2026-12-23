@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
+    <channel>
+        <title>MacSettingOverrider Updates</title>
+        <link>https://github.com/bsiku3622/MacSettingOverrider</link>
+        <description>Most recent updates to MacSettingOverrider</description>
+        <language>en</language>
+        <!-- APPCAST-ITEMS -->
+    </channel>
+</rss>

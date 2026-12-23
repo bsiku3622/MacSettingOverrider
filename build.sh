@@ -8,12 +8,13 @@ CONFIG="${1:-release}"
 
 echo "Building ($CONFIG)…"
 swift build -c "$CONFIG"
-BIN="$(swift build -c "$CONFIG" --show-bin-path)/MacSettingOverrider"
+BIN_DIR="$(swift build -c "$CONFIG" --show-bin-path)"
 
 rm -rf "$APP"
-mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$BIN" "$APP/Contents/MacOS/MacSettingOverrider"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Frameworks"
+cp "$BIN_DIR/MacSettingOverrider" "$APP/Contents/MacOS/MacSettingOverrider"
 cp Info.plist "$APP/Contents/Info.plist"
+ditto "$BIN_DIR/Sparkle.framework" "$APP/Contents/Frameworks/Sparkle.framework"
 
 # app icon: build .icns from the 1024 master
 if [ -f icons/appicon-1024.png ]; then
@@ -32,14 +33,22 @@ fi
 
 # Signing. A stable self-signed identity keeps the designated requirement constant
 # across rebuilds; ad-hoc is the fallback when the cert isn't in the keychain.
+# Do not switch identities: macOS ties Full Disk Access to it, so users would have
+# to grant the permission again.
 IDENTITY="DiskLens Self-Signed"
 if security find-identity -p codesigning 2>/dev/null | grep -q "$IDENTITY"; then
   echo "Signing with '$IDENTITY'…"
-  codesign --force --deep --sign "$IDENTITY" "$APP"
 else
   echo "Identity '$IDENTITY' not found — ad-hoc signing."
-  codesign --force --deep --sign - "$APP" >/dev/null 2>&1 || true
+  IDENTITY="-"
 fi
+# Inside out, and without --deep, which would drop the entitlements of Sparkle's helpers.
+SPARKLE="$APP/Contents/Frameworks/Sparkle.framework"
+for item in "$SPARKLE"/Versions/B/XPCServices/*.xpc "$SPARKLE/Versions/B/Autoupdate" \
+            "$SPARKLE/Versions/B/Updater.app" "$SPARKLE" "$APP"; do
+  codesign --force --preserve-metadata=entitlements --sign "$IDENTITY" "$item"
+done
+codesign --verify --deep --strict "$APP"
 
 # Launch Services re-registration so Finder picks up a rebuilt bundle.
 LSREG=/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/LaunchServices.framework/Versions/A/Support/lsregister

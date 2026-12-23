@@ -43,6 +43,10 @@ Nothing else on the Mac changes — `NSGlobalDomain` still says `true`.
 Produces `MacSettingOverrider.app`. Move it to `/Applications` if you like.
 Requires macOS 14 or later.
 
+`scripts/release.sh` builds the signed update and its `appcast.xml` item; with
+`--publish --notes FILE` it also publishes them. Installed copies read
+`appcast.xml` from `main`, so do not move it.
+
 ## Presets
 
 The Add sheet offers these keys with their expected type, and takes any other key
@@ -80,6 +84,21 @@ Turning an override off deletes the key but keeps the row, so the value survives
 round trip through off and on. Removing it deletes the key for good, and the app
 falls back to the global value — shown on each row as `global:` so you can see
 what you are shadowing.
+
+## Permission
+
+macOS keeps apps out of each other's containers, so changing a sandboxed app such
+as Windows App needs Full Disk Access: System Settings → Privacy & Security →
+Full Disk Access, add MacSettingOverrider, then reopen it. When access is blocked
+the app says so and leaves its list as it was. Apps without a container work
+without the permission.
+
+## Updates
+
+The app checks for a new version once a day through [Sparkle](https://sparkle-project.org)
+and asks before installing it. Settings (⌘,) can turn the check off or let updates
+install by themselves, and **Check for Updates…** in the app menu checks right away.
+Versions before 0.3.0 have no updater, so install 0.3.0 by hand once.
 
 ## Routines
 

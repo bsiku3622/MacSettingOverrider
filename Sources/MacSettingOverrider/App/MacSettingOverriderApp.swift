@@ -15,6 +15,7 @@ enum Main {
 struct MacSettingOverriderApp: App {
     @StateObject private var store = OverrideStore()
     @StateObject private var routineStore = RoutineStore()
+    @StateObject private var updates = UpdateManager()
 
     var body: some Scene {
         WindowGroup {
@@ -30,6 +31,15 @@ struct MacSettingOverriderApp: App {
         .commands {
             // A single-window utility: nothing sensible to make with ⌘N.
             CommandGroup(replacing: .newItem) { }
+            CommandGroup(after: .appInfo) {
+                Button("Check for Updates…") { updates.checkForUpdates() }
+                    .disabled(!updates.canCheckForUpdates)
+            }
+        }
+
+        Settings {
+            SettingsView()
+                .environmentObject(updates)
         }
     }
 }
