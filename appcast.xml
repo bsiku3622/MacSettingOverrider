@@ -7,6 +7,15 @@
         <language>en</language>
         <!-- APPCAST-ITEMS -->
         <item>
+            <title>0.4.0</title>
+            <pubDate>Wed, 23 Dec 2026 14:20:28 +0000</pubDate>
+            <sparkle:version>5</sparkle:version>
+            <sparkle:shortVersionString>0.4.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <sparkle:releaseNotesLink>https://github.com/bsiku3622/MacSettingOverrider/releases/tag/v0.4.0</sparkle:releaseNotesLink>
+            <enclosure url="https://github.com/bsiku3622/MacSettingOverrider/releases/download/v0.4.0/MacSettingOverrider.zip" length="2295822" type="application/octet-stream" sparkle:edSignature="sqyaVKqNL1GwJQp3A+f+NRET5zxIBmOcvKGkCG5vOVdQ6hDbsbnaof+tVmM70ZmMXqaNxNE2vh/4mBpWraA7CQ=="/>
+        </item>
+        <item>
             <title>0.3.0</title>
             <pubDate>Wed, 23 Dec 2026 11:25:39 +0000</pubDate>
             <sparkle:version>4</sparkle:version>
